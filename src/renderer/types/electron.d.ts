@@ -78,6 +78,21 @@ interface CoworkUserMemoryEntry {
   text: string;
 }
 
+interface AgentProfile {
+  id: string;
+  name: string;
+  description?: string;
+  icon?: string;
+  systemPrompt: string;
+  workingDirectory: string;
+  executionMode: 'auto' | 'local' | 'sandbox';
+  agentEngine: 'openclaw' | 'yd_cowork';
+  activeSkillIds: string[];
+  source: 'user' | 'preset';
+  createdAt: number;
+  updatedAt: number;
+}
+
 interface CoworkMemoryStats {
   total: number;
   created: number;
@@ -363,6 +378,28 @@ interface IElectronAPI {
     getMemoryStats: () => Promise<{ success: boolean; stats?: CoworkMemoryStats; error?: string }>;
     readBootstrapFile: (filename: string) => Promise<{ success: boolean; content: string; error?: string }>;
     writeBootstrapFile: (filename: string, content: string) => Promise<{ success: boolean; error?: string }>;
+    listAgentProfiles: () => Promise<{ success: boolean; agents: AgentProfile[]; error?: string }>;
+    createAgentProfile: (input: {
+      name: string;
+      description?: string;
+      icon?: string;
+      systemPrompt: string;
+      workingDirectory: string;
+      executionMode: string;
+      agentEngine: string;
+      activeSkillIds: string[];
+    }) => Promise<{ success: boolean; agent?: AgentProfile; error?: string }>;
+    updateAgentProfile: (id: string, updates: {
+      name?: string;
+      description?: string;
+      icon?: string;
+      systemPrompt?: string;
+      workingDirectory?: string;
+      executionMode?: string;
+      agentEngine?: string;
+      activeSkillIds?: string[];
+    }) => Promise<{ success: boolean; error?: string }>;
+    deleteAgentProfile: (id: string) => Promise<{ success: boolean; error?: string }>;
     onStreamMessage: (callback: (data: { sessionId: string; message: CoworkMessage }) => void) => () => void;
     onStreamMessageUpdate: (callback: (data: { sessionId: string; messageId: string; content: string }) => void) => () => void;
     onStreamPermission: (callback: (data: { sessionId: string; request: CoworkPermissionRequest }) => void) => () => void;

@@ -28,6 +28,7 @@ import type {
   OpenClawEngineStatus,
   CoworkStartOptions,
   CoworkContinueOptions,
+  AgentProfile,
 } from '../types/cowork';
 import { i18nService } from './i18n';
 import { classifyErrorKey } from '../../common/coworkErrorClassify';
@@ -673,6 +674,54 @@ class CoworkService {
       return [];
     }
     return window.electron.getRecentCwds(limit);
+  }
+
+  // ─── Agent Profile (Agent Market) ───────────────────────────────────────────
+
+  async listAgentProfiles(): Promise<AgentProfile[]> {
+    const api = window.electron?.cowork?.listAgentProfiles;
+    if (!api) return [];
+    const result = await api();
+    return result?.success ? (result.agents ?? []) : [];
+  }
+
+  async createAgentProfile(input: {
+    name: string;
+    description?: string;
+    icon?: string;
+    systemPrompt: string;
+    workingDirectory: string;
+    executionMode: string;
+    agentEngine: string;
+    activeSkillIds: string[];
+  }): Promise<AgentProfile | null> {
+    const api = window.electron?.cowork?.createAgentProfile;
+    if (!api) return null;
+    const result = await api(input);
+    return result?.success && result.agent ? result.agent : null;
+  }
+
+  async updateAgentProfile(id: string, updates: {
+    name?: string;
+    description?: string;
+    icon?: string;
+    systemPrompt?: string;
+    workingDirectory?: string;
+    executionMode?: string;
+    agentEngine?: string;
+    activeSkillIds?: string[];
+  }): Promise<boolean> {
+    const api = window.electron?.cowork?.updateAgentProfile;
+    if (!api) return false;
+    const result = await api(id, updates);
+    return Boolean(result?.success);
+  }
+
+  async deleteAgentProfile(id: string): Promise<boolean> {
+    const api = window.electron?.cowork?.deleteAgentProfile;
+    if (!api) return false;
+    const result = await api(id);
+    return Boolean(result?.success);
   }
 
   clearSession(): void {

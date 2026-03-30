@@ -298,6 +298,20 @@ export class SqliteStore {
 
     this.migrateLegacyMemoryFileToUserMemories();
     this.migrateFromElectronStore(basePath);
+
+    // Create cowork_agents table (agent profiles for Agent Market)
+    this.db.run(`
+      CREATE TABLE IF NOT EXISTS cowork_agents (
+        id          TEXT PRIMARY KEY,
+        name        TEXT NOT NULL,
+        description TEXT,
+        icon        TEXT,
+        data        TEXT NOT NULL,
+        created_at  INTEGER NOT NULL,
+        updated_at  INTEGER NOT NULL
+      );
+    `);
+
     this.save();
   }
 

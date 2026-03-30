@@ -1829,6 +1829,154 @@ export class CoworkStore {
     return true;
   }
 
+  // ─── Agent Profile (Agent Market) ───────────────────────────────────────────
+
+  listAgentProfiles(): import('../renderer/types/cowork').AgentProfile[] {
+    const rows = this.getAll<{
+      id: string;
+      name: string;
+      description: string | null;
+      icon: string | null;
+      data: string;
+      created_at: number;
+      updated_at: number;
+    }>('SELECT id, name, description, icon, data, created_at, updated_at FROM cowork_agents ORDER BY created_at ASC');
+    return rows.map((row) => this.mapAgentProfileRow(row));
+  }
+
+  createAgentProfile(input: {
+    name: string;
+    description?: string;
+    icon?: string;
+    systemPrompt: string;
+    workingDirectory: string;
+    executionMode: string;
+    agentEngine: string;
+    activeSkillIds: string[];
+  }): import('../renderer/types/cowork').AgentProfile {
+    const id = uuidv4();
+    const now = Date.now();
+    const data = JSON.stringify({
+      systemPrompt: input.systemPrompt,
+      workingDirectory: input.workingDirectory,
+      executionMode: input.executionMode,
+      agentEngine: input.agentEngine,
+      activeSkillIds: input.activeSkillIds,
+    });
+    this.db.run(
+      'INSERT INTO cowork_agents (id, name, description, icon, data, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [id, input.name, input.description ?? null, input.icon ?? null, data, now, now],
+    );
+    this.saveDb();
+    return {
+      id,
+      name: input.name,
+      description: input.description,
+      icon: input.icon ?? '🤖',
+      systemPrompt: input.systemPrompt,
+      workingDirectory: input.workingDirectory,
+      executionMode: input.executionMode as import('../renderer/types/cowork').CoworkExecutionMode,
+      agentEngine: input.agentEngine as import('../renderer/types/cowork').CoworkAgentEngine,
+      activeSkillIds: input.activeSkillIds,
+      source: 'user',
+      createdAt: now,
+      updatedAt: now,
+    };
+  }
+
+  updateAgentProfile(id: string, updates: {
+    name?: string;
+    description?: string;
+    icon?: string;
+    systemPrompt?: string;
+    workingDirectory?: string;
+    executionMode?: string;
+    agentEngine?: string;
+    activeSkillIds?: string[];
+  }): boolean {
+    const existing = this.getOne<{
+      id: string;
+      name: string;
+      description: string | null;
+      icon: string | null;
+      data: string;
+      created_at: number;
+      updated_at: number;
+    }>('SELECT * FROM cowork_agents WHERE id = ?', [id]);
+    if (!existing) return false;
+
+    const existingData = JSON.parse(existing.data) as {
+      systemPrompt: string;
+      workingDirectory: string;
+      executionMode: string;
+      agentEngine: string;
+      activeSkillIds: string[];
+    };
+
+    const newData = JSON.stringify({
+      systemPrompt: updates.systemPrompt ?? existingData.systemPrompt,
+      workingDirectory: updates.workingDirectory ?? existingData.workingDirectory,
+      executionMode: updates.executionMode ?? existingData.executionMode,
+      agentEngine: updates.agentEngine ?? existingData.agentEngine,
+      activeSkillIds: updates.activeSkillIds ?? existingData.activeSkillIds,
+    });
+
+    const now = Date.now();
+    this.db.run(
+      'UPDATE cowork_agents SET name = ?, description = ?, icon = ?, data = ?, updated_at = ? WHERE id = ?',
+      [
+        updates.name ?? existing.name,
+        updates.description !== undefined ? updates.description : existing.description,
+        updates.icon !== undefined ? updates.icon : existing.icon,
+        newData,
+        now,
+        id,
+      ],
+    );
+    this.saveDb();
+    return true;
+  }
+
+  deleteAgentProfile(id: string): boolean {
+    const existing = this.getOne<{ id: string }>('SELECT id FROM cowork_agents WHERE id = ?', [id]);
+    if (!existing) return false;
+    this.db.run('DELETE FROM cowork_agents WHERE id = ?', [id]);
+    this.saveDb();
+    return true;
+  }
+
+  private mapAgentProfileRow(row: {
+    id: string;
+    name: string;
+    description: string | null;
+    icon: string | null;
+    data: string;
+    created_at: number;
+    updated_at: number;
+  }): import('../renderer/types/cowork').AgentProfile {
+    const data = JSON.parse(row.data) as {
+      systemPrompt: string;
+      workingDirectory: string;
+      executionMode: string;
+      agentEngine: string;
+      activeSkillIds: string[];
+    };
+    return {
+      id: row.id,
+      name: row.name,
+      description: row.description ?? undefined,
+      icon: row.icon ?? '🤖',
+      systemPrompt: data.systemPrompt,
+      workingDirectory: data.workingDirectory,
+      executionMode: data.executionMode as import('../renderer/types/cowork').CoworkExecutionMode,
+      agentEngine: data.agentEngine as import('../renderer/types/cowork').CoworkAgentEngine,
+      activeSkillIds: Array.isArray(data.activeSkillIds) ? data.activeSkillIds : [],
+      source: 'user',
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+    };
+  }
+
   private mapAgentRow(row: {
     id: string;
     name: string;

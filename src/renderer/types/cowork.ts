@@ -118,6 +118,40 @@ export interface CoworkMemoryStats {
   implicit: number;
 }
 
+// Agent profile - saved or preset agent configuration
+export interface AgentProfile {
+  id: string;                      // UUID v4，preset 固定前缀 'preset-'
+  name: string;                    // 用户命名，最多 60 字符
+  description?: string;            // 简短描述，最多 120 字符
+  icon?: string;                   // emoji 标识，默认 '🤖'
+  systemPrompt: string;
+  workingDirectory: string;
+  executionMode: CoworkExecutionMode;
+  agentEngine: CoworkAgentEngine;
+  activeSkillIds: string[];
+  source: 'user' | 'preset';       // 区分自定义和内置预设
+  createdAt: number;               // Unix ms，preset 固定为 0
+  updatedAt: number;
+}
+
+// IPC result types for agent operations
+export interface AgentListResult {
+  success: boolean;
+  agents?: AgentProfile[];
+  error?: string;
+}
+
+export interface AgentResult {
+  success: boolean;
+  agent?: AgentProfile;
+  error?: string;
+}
+
+export interface AgentMutationResult {
+  success: boolean;
+  error?: string;
+}
+
 // Cowork pending permission request
 export interface CoworkPermissionRequest {
   sessionId: string;

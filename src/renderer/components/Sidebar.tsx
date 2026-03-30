@@ -6,6 +6,7 @@ import { coworkService } from '../services/cowork';
 import { i18nService } from '../services/i18n';
 import CoworkSessionList from './cowork/CoworkSessionList';
 import CoworkSearchModal from './cowork/CoworkSearchModal';
+import { AgentMarket } from './cowork/AgentMarket';
 import LoginButton from './LoginButton';
 import ComposeIcon from './icons/ComposeIcon';
 import ConnectorIcon from './icons/ConnectorIcon';
@@ -14,7 +15,7 @@ import ClockIcon from './icons/ClockIcon';
 import PuzzleIcon from './icons/PuzzleIcon';
 import SidebarToggleIcon from './icons/SidebarToggleIcon';
 import TrashIcon from './icons/TrashIcon';
-import { ExclamationTriangleIcon, UserGroupIcon } from '@heroicons/react/24/outline';
+import { ExclamationTriangleIcon, ShoppingBagIcon, UserGroupIcon } from '@heroicons/react/24/outline';
 
 interface SidebarProps {
   onShowSettings: () => void;
@@ -52,6 +53,7 @@ const Sidebar: React.FC<SidebarProps> = ({
   const [isBatchMode, setIsBatchMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [showBatchDeleteConfirm, setShowBatchDeleteConfirm] = useState(false);
+  const [showAgentMarket, setShowAgentMarket] = useState(false);
   const isMac = window.electron.platform === 'darwin';
 
   useEffect(() => {
@@ -310,6 +312,15 @@ const Sidebar: React.FC<SidebarProps> = ({
           <div className="flex-1" />
           <button
             type="button"
+            onClick={() => setShowAgentMarket(true)}
+            className="inline-flex items-center justify-center rounded-lg p-2 text-sm font-medium dark:text-claude-darkTextSecondary text-claude-textSecondary hover:text-claude-text dark:hover:text-claude-darkText hover:bg-claude-surfaceHover dark:hover:bg-claude-darkSurfaceHover transition-colors"
+            aria-label={i18nService.t('agentMarket')}
+            title={i18nService.t('agentMarket')}
+          >
+            <ShoppingBagIcon className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
             onClick={() => onShowSettings()}
             className="inline-flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium dark:text-claude-darkTextSecondary text-claude-textSecondary hover:text-claude-text dark:hover:text-claude-darkText hover:bg-claude-surfaceHover dark:hover:bg-claude-darkSurfaceHover transition-colors"
             aria-label={i18nService.t('settings')}
@@ -318,6 +329,10 @@ const Sidebar: React.FC<SidebarProps> = ({
             {i18nService.t('settings')}
           </button>
         </div>
+      )}
+      {/* Agent Market Modal */}
+      {showAgentMarket && (
+        <AgentMarket onClose={() => setShowAgentMarket(false)} />
       )}
       {/* Batch Delete Confirmation Modal */}
       {showBatchDeleteConfirm && (

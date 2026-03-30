@@ -241,6 +241,15 @@ contextBridge.exposeInMainWorld('electron', {
       ipcRenderer.invoke('cowork:bootstrap:read', filename),
     writeBootstrapFile: (filename: string, content: string) =>
       ipcRenderer.invoke('cowork:bootstrap:write', filename, content),
+    // Agent Profile (Agent Market) operations
+    listAgentProfiles: () =>
+      ipcRenderer.invoke('cowork:agents:list'),
+    createAgentProfile: (input: any) =>
+      ipcRenderer.invoke('cowork:agents:create', input),
+    updateAgentProfile: (id: string, updates: any) =>
+      ipcRenderer.invoke('cowork:agents:update', id, updates),
+    deleteAgentProfile: (id: string) =>
+      ipcRenderer.invoke('cowork:agents:delete', id),
     // Stream event listeners
     onStreamMessage: (callback: (data: { sessionId: string; message: any }) => void) => {
       const handler = (_event: any, data: { sessionId: string; message: any }) => callback(data);

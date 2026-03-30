@@ -3226,6 +3226,70 @@ if (!gotTheLock) {
     }
   });
 
+  // ==================== Agent Profile (Agent Market) IPC Handlers ====================
+
+  ipcMain.handle('cowork:agents:list', async () => {
+    try {
+      const agents = getCoworkStore().listAgentProfiles();
+      return { success: true, agents };
+    } catch (error) {
+      console.error('[Main] Failed to list agent profiles:', error);
+      return { success: false, error: error instanceof Error ? error.message : 'Failed to list agents', agents: [] };
+    }
+  });
+
+  ipcMain.handle('cowork:agents:create', async (_event, input: {
+    name: string;
+    description?: string;
+    icon?: string;
+    systemPrompt: string;
+    workingDirectory: string;
+    executionMode: string;
+    agentEngine: string;
+    activeSkillIds: string[];
+  }) => {
+    try {
+      const existing = getCoworkStore().listAgentProfiles();
+      if (existing.length >= 50) {
+        return { success: false, error: 'Agent profiles limit reached (max 50)' };
+      }
+      const agent = getCoworkStore().createAgentProfile(input);
+      return { success: true, agent };
+    } catch (error) {
+      console.error('[Main] Failed to create agent profile:', error);
+      return { success: false, error: error instanceof Error ? error.message : 'Failed to create agent' };
+    }
+  });
+
+  ipcMain.handle('cowork:agents:update', async (_event, id: string, updates: {
+    name?: string;
+    description?: string;
+    icon?: string;
+    systemPrompt?: string;
+    workingDirectory?: string;
+    executionMode?: string;
+    agentEngine?: string;
+    activeSkillIds?: string[];
+  }) => {
+    try {
+      const ok = getCoworkStore().updateAgentProfile(id, updates);
+      return ok ? { success: true } : { success: false, error: 'Agent not found' };
+    } catch (error) {
+      console.error('[Main] Failed to update agent profile:', error);
+      return { success: false, error: error instanceof Error ? error.message : 'Failed to update agent' };
+    }
+  });
+
+  ipcMain.handle('cowork:agents:delete', async (_event, id: string) => {
+    try {
+      const ok = getCoworkStore().deleteAgentProfile(id);
+      return ok ? { success: true } : { success: false, error: 'Agent not found' };
+    } catch (error) {
+      console.error('[Main] Failed to delete agent profile:', error);
+      return { success: false, error: error instanceof Error ? error.message : 'Failed to delete agent' };
+    }
+  });
+
   // ==================== Scheduled Task IPC Handlers (OpenClaw) ====================
 
   ipcMain.handle(ScheduledTaskIpc.List, async () => {
